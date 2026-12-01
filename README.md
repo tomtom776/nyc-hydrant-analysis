@@ -100,7 +100,7 @@ geometry column should be called `geom`.
 
 ## What I learned
 
-[Two or three sentences. Be specific about which step was harder than expected and what you'd do differently. Do not skip this section.]
+I learned about the power of spatial indeces. When SQL queries are written in a way that they are able to use the spatial indeces that are stored in a Post GIS database, even complex queries only take seconds to run rather than the query falling back to running on a feature by feature basis. I also learned about SQL Common Table Expressions and how they can improve the performance of SQL queries. Finally, I learned about setting up python environments, properly configuring python packages, and the different syntax that python and SQL use to operate when calculating the same spatial equations.
 
 ## Stack
 
