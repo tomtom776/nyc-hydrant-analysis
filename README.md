@@ -15,7 +15,7 @@ Where is hydrant coverage densest in NYC, and which neighborhoods are underserve
 
 Built the same analysis twice:
 
-- **SQL (DuckDB + spatial extension).** Five progressive queries in `analysis.sql`, going from simple filter to spatial join to area-normalized density to 100m-buffer coverage analysis.
+- **SQL (DuckDB, then PostGIS).** Five progressive queries in `analysis.sql`, going from simple filter to spatial join to area-normalized density to 100m-buffer coverage analysis. Queries 1-3 run in DuckDB (spatial extension) straight from the GeoPackage. For queries 4-5 I spun up a PostGIS Docker container (`kartoza/postgis`) to try PostGIS's spatial capabilities: GiST-indexed spatial joins, `ST_Transform` by SRID, and heavier buffer/union work.
 - **Python (GeoPandas).** Equivalent pipeline in `analysis.ipynb`, with a static choropleth and interactive `.explore()` map. Final output exported to GeoParquet.
 
 Both pipelines produce the same density values to within rounding. The Python version produces the visualization. The SQL version runs against a database at scale.
@@ -34,7 +34,7 @@ Both pipelines produce the same density values to within rounding. The Python ve
 
 ## How to run it
 
-Requires Python 3.11+ with GeoPandas and DuckDB. No Docker or database server needed.
+Requires Python 3.11+ with GeoPandas and DuckDB for queries 1-3 and the Python pipeline. Queries 4-5 additionally need Docker with a PostGIS container (see "PostGIS container for queries 4-5" below).
 
 ```bash
 git clone https://github.com/tomtom776/nyc-hydrant-analysis.git
@@ -45,15 +45,33 @@ pip install duckdb geopandas jupyterlab matplotlib
 # Get the data (see "Getting the data" below) and save the GeoPackage as
 # data/raw/Exercise2_HydrantNYC.gpkg
 
-# Run the SQL pipeline (creates nyc.duckdb)
-duckdb nyc.duckdb < analysis.sql
+# Queries 1-3 in DuckDB (creates nyc.duckdb): run the setup block and the
+# first three queries from analysis.sql in the DuckDB CLI
+duckdb nyc.duckdb
 
-# Then the Python pipeline
+# Queries 4-5 run in PostGIS (see below), then the Python pipeline
 jupyter lab analysis.ipynb
 ```
 
 The first run downloads DuckDB's `spatial` extension (`INSTALL spatial;`), so it
 needs internet access once.
+
+### PostGIS container for queries 4-5
+
+Queries 4 and 5 run against a PostGIS database in Docker (image
+`kartoza/postgis`, container `gis_postgis`, database `gis`, port 5432). The two
+layers are loaded as tables `nyc_neighborhoods` and `nyc_hydrants` (EPSG:4326,
+geometry column `wkb_geometry`, GiST-indexed). Start the container, then paste
+the queries into any PostGIS client (QGIS DB Manager, DBeaver, psql):
+
+```bash
+docker start gis_postgis
+docker exec -it gis_postgis psql -h localhost -U gis -d gis
+```
+
+Because the engines differ, the PostGIS queries use slightly different syntax
+than the DuckDB ones (`ST_Transform(wkb_geometry, 2263)`, stricter `GROUP BY`);
+the differences are noted in the comments in `analysis.sql`.
 
 ### Getting the data
 
@@ -77,7 +95,8 @@ geometry column should be called `geom`.
 
 ## Stack
 
-- DuckDB + spatial extension
+- DuckDB + spatial extension (queries 1-3)
+- PostGIS in Docker (queries 4-5)
 - GeoPandas + SQLAlchemy + matplotlib
 - Jupyter Lab
 - GeoParquet
