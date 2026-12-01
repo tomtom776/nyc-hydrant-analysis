@@ -23,12 +23,21 @@ Both pipelines produce the same density values to within rounding. The Python ve
 ## Findings
 
 - Top 5 neighborhoods by hydrant density (per km²):
-  1. [Fill in from your results]
-  2. ...
+  1. Gramercy	Manhattan	(384.73)
+  2. SoHo-Little Italy-Hudson Square	Manhattan	(360.00)
+  3. Tribeca-Civic Center	Manhattan	(343.25)
+  4. West Village	Manhattan	(333.74)
+  5. Financial District-Battery Park City	Manhattan	(319.11)
+  
 - Bottom 5 neighborhoods (least coverage):
-  1. ...
-- Median neighborhood has X.X hydrants per km².
-- Y% of every neighborhood is within 100m of a hydrant.
+  1. Shirley Chisholm State Park	Brooklyn (1.18)
+  2. Fort Wadsworth	Staten Island	(1.09)
+  3. Jamaica Bay (West)	Brooklyn (0.0)
+  4. Hoffman & Swinburne Islands	Staten Island (0.0)
+  5. The Evergreens Cemetery	Brooklyn (0.0)
+
+- Median neighborhood has 165.51 hydrants per km².
+- In the median neighborhood, about 95.2% of the area is within 100m of a hydrant.
 
 ![NYC hydrant density choropleth](images/density_choropleth.png)
 
